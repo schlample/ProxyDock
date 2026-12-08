@@ -1,0 +1,13 @@
+# Rust build artifacts
+/target/
+
+# Local release outputs & design drafts
+/release/
+/design/
+
+# Local notes & temporary files
+change.md
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

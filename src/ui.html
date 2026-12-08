@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代理启动台</title>
+<style>
+  :root,
+  [data-theme="light"] {
+    --bg-opacity: 0.38;
+    --bg-blur: 0px;
+
+    --stage-bg: #e5e0d7;
+    --stage-grad-1: rgba(212, 182, 138, 0.36);
+    --stage-grad-2: rgba(126, 144, 170, 0.24);
+
+    --win-canvas: #f5f2ec;
+    --win-veil: linear-gradient(96deg, rgba(250,248,244,0.44) 0%, rgba(250,248,244,0.14) 52%, rgba(250,248,244,0.06) 100%);
+    --win-border: rgba(28, 25, 20, 0.11);
+    --win-inner-hi: rgba(255, 255, 255, 0.72);
+    --win-shadow: 0 30px 80px -16px rgba(28, 22, 14, 0.24), 0 8px 24px -6px rgba(28, 22, 14, 0.09);
+
+    --rail-bg: rgba(247, 244, 238, 0.62);
+    --rail-border: rgba(32, 28, 22, 0.085);
+
+    --card-bg: rgba(255, 255, 255, 0.70);
+    --card-bg-hover: rgba(255, 255, 255, 0.84);
+    --card-bg-sel: rgba(255, 255, 255, 0.92);
+    --card-border: rgba(32, 28, 22, 0.08);
+    --card-border-sel: rgba(180, 124, 52, 0.48);
+    --card-shadow-sel: 0 6px 20px -6px rgba(42, 30, 12, 0.12), 0 1px 3px rgba(0, 0, 0, 0.04);
+
+    --recessed-bg: rgba(255, 255, 255, 0.52);
+    --recessed-bg-focus: rgba(255, 255, 255, 0.92);
+    --recessed-border: rgba(32, 28, 22, 0.09);
+
+    --icon-tile-bg: rgba(255, 255, 255, 0.94);
+    --icon-tile-border: rgba(24, 22, 18, 0.08);
+    --icon-tile-shadow: 0 2px 6px rgba(24, 20, 14, 0.08);
+
+    --tx-1: #181715;
+    --tx-2: #54504a;
+    --tx-3: #837e75;
+
+    --accent: #b27526;
+    --accent-soft: rgba(178, 117, 38, 0.12);
+    --accent-border: rgba(178, 117, 38, 0.30);
+
+    --cta-bg: #1c1b18;
+    --cta-bg-hover: #302e29;
+    --cta-fg: #faf8f5;
+    --cta-shadow: 0 4px 12px rgba(24, 22, 18, 0.18);
+
+    --ok: #178556;
+    --ok-soft: rgba(23, 133, 86, 0.11);
+    --ok-border: rgba(23, 133, 86, 0.25);
+
+    --bad: #cc4035;
+    --bad-soft: rgba(204, 64, 53, 0.11);
+    --bad-border: rgba(204, 64, 53, 0.26);
+
+    --modal-backdrop: rgba(22, 19, 15, 0.36);
+    --modal-bg: rgba(252, 250, 247, 0.95);
+    --art-filter: saturate(1.06) contrast(1.02);
+  }
+
+  [data-theme="dark"] {
+    --stage-bg: #0b0d12;
+    --stage-grad-1: rgba(196, 148, 78, 0.18);
+    --stage-grad-2: rgba(58, 86, 134, 0.20);
+
+    --win-canvas: #0f1219;
+    --win-veil: linear-gradient(96deg, rgba(12,15,22,0.52) 0%, rgba(12,15,22,0.18) 52%, rgba(12,15,22,0.08) 100%);
+    --win-border: rgba(255, 248, 236, 0.12);
+    --win-inner-hi: rgba(255, 250, 240, 0.09);
+    --win-shadow: 0 36px 90px -14px rgba(0, 0, 0, 0.68), 0 10px 30px -8px rgba(0, 0, 0, 0.45);
+
+    --rail-bg: rgba(13, 16, 23, 0.56);
+    --rail-border: rgba(255, 248, 236, 0.085);
+
+    --card-bg: rgba(20, 24, 34, 0.62);
+    --card-bg-hover: rgba(28, 33, 46, 0.76);
+    --card-bg-sel: rgba(36, 35, 32, 0.84);
+    --card-border: rgba(255, 250, 240, 0.085);
+    --card-border-sel: rgba(232, 188, 116, 0.50);
+    --card-shadow-sel: 0 8px 24px -6px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 244, 222, 0.08);
+
+    --recessed-bg: rgba(10, 12, 18, 0.50);
+    --recessed-bg-focus: rgba(14, 17, 25, 0.86);
+    --recessed-border: rgba(255, 250, 240, 0.09);
+
+    --icon-tile-bg: rgba(255, 255, 255, 0.93);
+    --icon-tile-border: rgba(255, 255, 255, 0.22);
+    --icon-tile-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+
+    --tx-1: #f5f2eb;
+    --tx-2: #b4afa5;
+    --tx-3: #7d7971;
+
+    --accent: #e7ba6b;
+    --accent-soft: rgba(231, 186, 107, 0.15);
+    --accent-border: rgba(231, 186, 107, 0.36);
+
+    --cta-bg: #e7ba6b;
+    --cta-bg-hover: #f2c97e;
+    --cta-fg: #191308;
+    --cta-shadow: 0 4px 16px rgba(231, 186, 107, 0.25);
+
+    --ok: #3bd28b;
+    --ok-soft: rgba(59, 210, 139, 0.14);
+    --ok-border: rgba(59, 210, 139, 0.30);
+
+    --bad: #f57068;
+    --bad-soft: rgba(245, 112, 104, 0.15);
+    --bad-border: rgba(245, 112, 104, 0.32);
+
+    --modal-backdrop: rgba(4, 6, 10, 0.64);
+    --modal-bg: rgba(20, 23, 31, 0.95);
+    --art-filter: saturate(1.10) contrast(1.04);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--tx-1);
+    background: var(--win-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* In browser preview mode, show an ambient stage around the window */
+  body.browser-preview {
+    background:
+      radial-gradient(900px 560px at 16% 12%, var(--stage-grad-1), transparent 65%),
+      radial-gradient(820px 520px at 86% 88%, var(--stage-grad-2), transparent 65%),
+      var(--stage-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .stage-ambient {
+    display: none;
+  }
+
+  body.browser-preview .stage-ambient {
+    display: block;
+    position: fixed;
+    inset: -40px;
+    background-size: cover;
+    background-position: center 24%;
+    filter: blur(50px) saturate(1.2);
+    opacity: 0.30;
+    pointer-events: none;
+  }
+
+  /* ==================== WINDOW SHELL ==================== */
+  .window-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--win-canvas);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body.browser-preview .window-shell {
+    width: min(1090px, calc(100vw - 36px));
+    height: min(756px, calc(100vh - 32px));
+    min-width: 880px;
+    min-height: 610px;
+    border-radius: 18px;
+    border: 1px solid var(--win-border);
+    box-shadow: var(--win-shadow), inset 0 1px 0 var(--win-inner-hi);
+  }
+
+  /* Vivid Wallpaper Layer */
+  .window-art-layer {
+    position: absolute;
+    inset: -16px;
+    background-size: cover;
+    background-position: center 22%;
+    opacity: var(--bg-opacity);
+    filter: blur(var(--bg-blur)) var(--art-filter);
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.12s linear;
+  }
+
+  .window-veil {
+    position: absolute;
+    inset: 0;
+    background: var(--win-veil);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ==================== CUSTOM TITLEBAR ==================== */
+  .titlebar {
+    position: relative;
+    z-index: 6;
+    height: 40px;
+    padding: 0 8px 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--rail-border);
+    background: var(--rail-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    flex-shrink: 0;
+  }
+
+  .titlebar-drag {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--tx-3);
+  }
+
+  .titlebar-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--tx-2);
+    font-size: 11.5px;
+    font-weight: 550;
+  }
+
+  .titlebar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 99px;
+    background: var(--recessed-bg);
+    border: 1px solid var(--recessed-border);
+    gap: 2px;
+  }
+
+  .theme-btn {
+    border: 0;
+    background: transparent;
+    color: var(--tx-2);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 550;
+    padding: 3px 10px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .theme-btn svg {
+    width: 12.5px;
+    height: 12.5px;
+  }
+
+  .theme-btn.active {
+    background: var(--card-bg-sel);
+    color: var(--tx-1);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+  }
+
+  .win-controls {
+    display: flex;
+    align-items: center;
+    margin-left: 4px;
+  }
+
+  .win-ctl {
+    width: 34px;
+    height: 28px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--tx-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .win-ctl:hover {
+    background: var(--card-bg-hover);
+    color: var(--tx-1);
+  }
+
+  .win-ctl.close:hover {
+    background: #e04338;
+    color: #ffffff;
+  }
+
+  /* ==================== WORKSPACE ==================== */
+  .workspace {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 282px 1fr;
+  }
+
+  /* ==================== LEFT CONTROL RAIL ==================== */
+  .rail {
+    background: var(--rail-bg);
+    backdrop-filter: blur(20px) saturate(140%);
+    border-right: 1px solid var(--rail-border);
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 2px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10.5px;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 5px 14px rgba(14, 16, 22, 0.22);
+  }
+
+  .brand-icon img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .brand-meta h1 {
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .brand-meta p {
+    font-size: 11.5px;
+    color: var(--tx-3);
+    margin-top: 1px;
+  }
+
+  /* Frosted Glass Cards */
+  .proxy-card,
+  .backdrop-ctl {
+    background: var(--card-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 12.5px 13px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  }
+
+  .proxy-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sec-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--tx-3);
+    letter-spacing: 0.02em;
+  }
+
+  .text-act {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+    transition: background 0.14s ease;
+  }
+
+  .text-act:hover {
+    background: var(--accent-soft);
+  }
+
+  .proxy-seg {
+    display: flex;
+    padding: 3px;
+    border-radius: 9.5px;
+    background: var(--recessed-bg);
+    border: 1px solid var(--recessed-border);
+    gap: 3px;
+    overflow-x: auto;
+  }
+
+  .proxy-seg::-webkit-scrollbar {
+    height: 0;
+  }
+
+  .proxy-seg-btn {
+    flex: 1;
+    min-width: 58px;
+    border: 0;
+    background: transparent;
+    color: var(--tx-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 550;
+    padding: 5px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .proxy-seg-btn.active {
+    background: var(--card-bg-sel);
+    color: var(--tx-1);
+    font-weight: 650;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09);
+  }
+
+  .p-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--tx-3);
+    opacity: 0.6;
+  }
+
+  .proxy-seg-btn.active .p-dot {
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  .endpoint-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px 6px 10px;
+    border-radius: 8.5px;
+    background: var(--recessed-bg);
+    border: 1px solid var(--recessed-border);
+  }
+
+  .endpoint-url {
+    font-family: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    font-size: 12px;
+    color: var(--tx-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: text;
+  }
+
+  .mini-icon-btn {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--tx-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+
+  .mini-icon-btn:hover {
+    background: var(--card-bg-hover);
+    color: var(--tx-1);
+  }
+
+  .telemetry {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .latency-num {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    line-height: 1;
+  }
+
+  .latency-num strong {
+    font-size: 26px;
+    font-weight: 620;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .latency-num span {
+    font-size: 12px;
+    color: var(--tx-3);
+  }
+
+  .conn-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--ok);
+    white-space: nowrap;
+  }
+
+  .conn-line.offline {
+    color: var(--bad);
+  }
+
+  .pulse-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .telemetry-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .sparkline {
+    width: 82px;
+    height: 24px;
+    overflow: visible;
+  }
+
+  .ping-btn {
+    border: 1px solid var(--card-border);
+    background: var(--card-bg-hover);
+    color: var(--tx-2);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 550;
+    padding: 3px 8.5px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+
+  .ping-btn:hover {
+    color: var(--tx-1);
+    border-color: var(--accent-border);
+  }
+
+  .safeguards {
+    display: flex;
+    flex-direction: column;
+    gap: 6.5px;
+    padding: 9.5px 11px;
+    border-radius: 12px;
+    background: var(--recessed-bg);
+    border: 1px solid var(--recessed-border);
+  }
+
+  .sg-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--tx-2);
+    white-space: nowrap;
+  }
+
+  .sg-item svg {
+    width: 13.5px;
+    height: 13.5px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .rail-spacer {
+    flex: 1;
+  }
+
+  /* ==================== WALLPAPER STUDIO CARD ==================== */
+  .backdrop-ctl {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .wp-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .wp-thumb {
+    width: 40px;
+    height: 28px;
+    border-radius: 6.5px;
+    background-color: var(--recessed-bg);
+    background-size: cover;
+    background-position: center;
+    border: 1px solid var(--card-border);
+    flex-shrink: 0;
+  }
+
+  .wp-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wp-meta b {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tx-1);
+    line-height: 1.2;
+  }
+
+  .wp-meta span {
+    display: block;
+    font-size: 11px;
+    color: var(--tx-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wp-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 38px 1fr 34px;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--tx-2);
+  }
+
+  .slider-val {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 11.5px;
+  }
+
+  input[type="range"].clean-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--recessed-border);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].clean-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--cta-bg);
+    border: 2px solid var(--card-bg-sel);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .rail-foot {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .ghost-btn {
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    color: var(--tx-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 550;
+    padding: 6px 8px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .ghost-btn:hover {
+    background: var(--card-bg-hover);
+    color: var(--tx-1);
+  }
+
+  .ghost-btn svg {
+    width: 13.5px;
+    height: 13.5px;
+  }
+
+  /* ==================== MAIN CONTENT ==================== */
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: 18px 22px 0;
+  }
+
+  .main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .main-title-group {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .main-title-group h2 {
+    font-size: 19.5px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--recessed-bg);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--recessed-border);
+  }
+
+  .f-pill {
+    border: 0;
+    background: transparent;
+    color: var(--tx-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 550;
+    padding: 3.5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+
+  .f-pill .cnt {
+    font-size: 11px;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .f-pill.active {
+    background: var(--card-bg-sel);
+    color: var(--tx-1);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    color: var(--tx-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .icon-btn:hover {
+    background: var(--card-bg-hover);
+    color: var(--tx-1);
+  }
+
+  .primary-btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 0;
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    box-shadow: var(--cta-shadow);
+    font-family: inherit;
+    font-size: 12.8px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .primary-btn:hover {
+    background: var(--cta-bg-hover);
+    transform: translateY(-0.5px);
+  }
+
+  .search-bar {
+    margin-top: 12px;
+    margin-bottom: 10px;
+    height: 37px;
+    border-radius: 10.5px;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--card-border);
+    padding: 0 10px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: all 0.15s ease;
+  }
+
+  .search-bar:focus-within {
+    background: var(--recessed-bg-focus);
+    border-color: var(--accent-border);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .search-bar svg {
+    width: 15px;
+    height: 15px;
+    color: var(--tx-3);
+    flex-shrink: 0;
+  }
+
+  .search-bar input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--tx-1);
+    font-family: inherit;
+    font-size: 13px;
+  }
+
+  .search-bar input::placeholder {
+    color: var(--tx-3);
+  }
+
+  .kbd-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .kbd {
+    font-size: 11px;
+    color: var(--tx-3);
+    background: var(--recessed-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    line-height: 1.4;
+  }
+
+  /* ==================== APP ROWS ==================== */
+  .app-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5.5px;
+    padding: 2px 4px 10px 1px;
+    margin-right: -4px;
+  }
+
+  .app-list::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .app-list::-webkit-scrollbar-thumb {
+    background: rgba(130, 125, 118, 0.28);
+    border-radius: 99px;
+  }
+
+  .app-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 8.5px 12px 8.5px 13px;
+    border-radius: 12.5px;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid var(--card-border);
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .app-row:hover {
+    background: var(--card-bg-hover);
+  }
+
+  .app-row.selected {
+    background: var(--card-bg-sel);
+    border-color: var(--card-border-sel);
+    box-shadow: var(--card-shadow-sel);
+  }
+
+  .app-row.selected::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+
+  .app-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 10.5px;
+    background: var(--icon-tile-bg);
+    border: 1px solid var(--icon-tile-border);
+    box-shadow: var(--icon-tile-shadow);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 3.5px;
+    font-weight: 650;
+    color: var(--accent);
+  }
+
+  .app-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 7px;
+  }
+
+  .app-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .app-name {
+    font-size: 14px;
+    font-weight: 620;
+    color: var(--tx-1);
+    letter-spacing: -0.01em;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 99px;
+  }
+
+  .status-chip.running {
+    color: var(--ok);
+    background: var(--ok-soft);
+    border: 1px solid var(--ok-border);
+  }
+
+  .status-chip.broken {
+    color: var(--bad);
+    background: var(--bad-soft);
+    border: 1px solid var(--bad-border);
+  }
+
+  .status-chip .s-dot {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .arg-tag {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    color: var(--tx-2);
+    background: var(--recessed-bg);
+    border: 1px solid var(--card-border);
+    padding: 0.5px 6px;
+    border-radius: 5px;
+  }
+
+  .app-path {
+    font-size: 12px;
+    color: var(--tx-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1.5px;
+  }
+
+  .row-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .route-pill {
+    border: 1px solid var(--card-border);
+    background: var(--recessed-bg);
+    color: var(--tx-2);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 550;
+    padding: 3px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .route-pill:hover {
+    border-color: var(--accent-border);
+    color: var(--tx-1);
+    background: var(--accent-soft);
+  }
+
+  .route-pill.pinned {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+
+  .mode-pill {
+    font-size: 11.5px;
+    color: var(--tx-3);
+    padding: 3px 8px;
+  }
+
+  .row-actions {
+    display: none;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    margin-left: 2px;
+  }
+
+  .app-row:hover .row-actions,
+  .app-row.selected .row-actions {
+    display: flex;
+  }
+
+  .app-row:hover .mode-pill,
+  .app-row.selected .mode-pill {
+    display: none;
+  }
+
+  .row-act-btn {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tx-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .row-act-btn:hover {
+    background: var(--recessed-bg);
+    color: var(--tx-1);
+  }
+
+  .row-act-btn.danger:hover {
+    background: var(--bad-soft);
+    color: var(--bad);
+  }
+
+  .row-act-btn svg {
+    width: 14.5px;
+    height: 14.5px;
+  }
+
+  .launch-btn {
+    margin-left: 4px;
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 8.5px;
+    border: 0;
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .launch-btn:hover {
+    background: var(--cta-bg-hover);
+  }
+
+  .launch-btn.warn-fix {
+    background: var(--bad-soft);
+    color: var(--bad);
+    border: 1px solid var(--bad-border);
+  }
+
+  .launch-btn.warn-fix:hover {
+    background: var(--bad);
+    color: #ffffff;
+  }
+
+  .empty-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--tx-3);
+    gap: 6px;
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    border: 1px dashed var(--card-border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+
+  /* ==================== BOTTOM INSPECTOR BAR ==================== */
+  .inspector-bar {
+    height: 38px;
+    border-top: 1px solid var(--rail-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 11.5px;
+    color: var(--tx-3);
+    flex-shrink: 0;
+  }
+
+  .insp-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .insp-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 1.5px 7px;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  .insp-code {
+    font-family: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--tx-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ==================== MODALS ==================== */
+  .modal-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: var(--modal-backdrop);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-mask.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 560px;
+    max-width: 100%;
+    max-height: calc(100% - 24px);
+    overflow-y: auto;
+    background: var(--modal-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h3 {
+    font-size: 16.5px;
+    font-weight: 650;
+  }
+
+  .form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--tx-2);
+    margin-bottom: 4.5px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid var(--card-border);
+    background: var(--recessed-bg);
+    color: var(--tx-1);
+    padding: 0 11px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .field textarea {
+    height: 58px;
+    padding: 7px 11px;
+    resize: vertical;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 12px;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent-border);
+    background: var(--recessed-bg-focus);
+  }
+
+  .mode-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .m-card {
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 8.5px 10px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .m-card.active {
+    border-color: var(--card-border-sel);
+    background: var(--accent-soft);
+  }
+
+  .m-card b {
+    display: block;
+    font-size: 12.5px;
+  }
+
+  .m-card span {
+    display: block;
+    font-size: 11px;
+    color: var(--tx-3);
+    margin-top: 2px;
+  }
+
+  .pkg-picker-box {
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    background: var(--recessed-bg);
+    padding: 4px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pkg-picker-box.open {
+    display: flex;
+  }
+
+  .pkg-opt {
+    border: 0;
+    background: transparent;
+    color: var(--tx-1);
+    text-align: left;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .pkg-opt:hover {
+    background: var(--accent-soft);
+  }
+
+  .proxy-edit-row {
+    display: grid;
+    grid-template-columns: 110px 1fr auto auto;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .modal-err {
+    color: var(--bad);
+    background: var(--bad-soft);
+    border: 1px solid var(--bad-border);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    display: none;
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .toast {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    z-index: 50;
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 550;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.26);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+    max-width: 82%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast.error {
+    background: var(--bad);
+    color: #ffffff;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .spin {
+    animation: spinAnim 0.65s linear infinite;
+  }
+
+  @keyframes spinAnim {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+<div class="stage-ambient" id="stageAmbient"></div>
+
+<div class="window-shell">
+  <div class="window-art-layer" id="artLayer"></div>
+  <div class="window-veil"></div>
+
+  <!-- Frameless Custom Titlebar -->
+  <header class="titlebar">
+    <div class="titlebar-drag" id="titleDrag">
+      <span class="titlebar-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        子进程隔离注入 · 系统代理零改动
+      </span>
+      <span id="cfgDirLabel">%LOCALAPPDATA%\ProxyLauncher</span>
+    </div>
+
+    <div class="titlebar-right">
+      <div class="theme-switch" role="tablist">
+        <button class="theme-btn active" id="btnLight" onclick="setTheme('light', true)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          凝脂浅色
+        </button>
+        <button class="theme-btn" id="btnDark" onclick="setTheme('dark', true)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          曜石暗色
+        </button>
+      </div>
+
+      <div class="win-controls">
+        <button class="win-ctl" title="最小化" onclick="winCmd('minimize')">
+          <svg width="11" height="11" viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="win-ctl" title="最大化 / 还原" onclick="winCmd('maximize')">
+          <svg width="10" height="10" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="win-ctl close" title="关闭" onclick="winCmd('close')">
+          <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Control Rail -->
+    <aside class="rail">
+      <div class="brand">
+        <div class="brand-icon">
+          <img id="brandLogoImg" src="/brand.png" alt="代理启动台">
+        </div>
+        <div class="brand-meta">
+          <h1>代理启动台</h1>
+          <p>按应用精准注入独立网络环境</p>
+        </div>
+      </div>
+
+      <!-- Active Proxy Card -->
+      <div class="proxy-card">
+        <div class="sec-head">
+          <span class="sec-label">默认代理节点</span>
+          <button class="text-act" onclick="openProxyModal()">
+            管理节点
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="proxy-seg" id="proxySeg"></div>
+
+        <div class="endpoint-box">
+          <span class="endpoint-url" id="proxyUrlText">http://127.0.0.1:17890</span>
+          <button class="mini-icon-btn" title="复制代理地址" onclick="copyEndpoint()">
+            <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <div class="telemetry">
+          <div>
+            <div class="latency-num">
+              <strong id="latValue">--</strong>
+              <span id="latUnit">ms</span>
+            </div>
+            <div class="conn-line" id="connLine">
+              <span class="pulse-dot"></span>
+              <span id="connText">检测端口中…</span>
+            </div>
+          </div>
+
+          <div class="telemetry-right">
+            <svg class="sparkline" viewBox="0 0 82 24" fill="none">
+              <defs>
+                <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--ok)" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="var(--ok)" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path id="sparkArea" d="M2 16 Q 22 14, 42 11 Q 62 9, 80 8 L 80 23 L 2 23 Z" fill="url(#sparkFill)"/>
+              <path id="sparkPath" d="M2 16 Q 22 14, 42 11 Q 62 9, 80 8" stroke="var(--ok)" stroke-width="1.8" stroke-linecap="round"/>
+              <circle id="sparkDot" cx="80" cy="8" r="2.5" fill="var(--ok)"/>
+            </svg>
+            <button class="ping-btn" id="pingBtn" onclick="runSpeedTest()">
+              <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span id="pingLabel">测速</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Safeguards Callout -->
+      <div class="safeguards">
+        <div class="sg-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>关闭管理台后子进程仍独立运行</span>
+        </div>
+        <div class="sg-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>本机回环 127.0.0.1 / ::1 自动直连</span>
+        </div>
+      </div>
+
+      <div class="rail-spacer"></div>
+
+      <!-- Custom Wallpaper & Frosted Glass Studio -->
+      <div class="backdrop-ctl">
+        <div class="wp-top">
+          <div class="wp-thumb" id="wpThumb"></div>
+          <div class="wp-meta">
+            <b>背景壁纸</b>
+            <span id="wpName" title="">未设置壁纸</span>
+          </div>
+          <div class="wp-btns">
+            <button class="ping-btn" onclick="pickWallpaper()" title="选择本地 PNG / JPG / WebP 壁纸">更换</button>
+            <button class="mini-icon-btn" onclick="resetOrClearWallpaper()" title="清除背景壁纸">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+          <input type="file" id="browserWpInput" accept="image/*" style="display:none" onchange="handleBrowserWpFile(this)">
+        </div>
+
+        <div class="slider-row">
+          <span>透光</span>
+          <input type="range" class="clean-slider" id="opacitySlider" min="0" max="85" value="38" oninput="onSliderInput()">
+          <span class="slider-val" id="bgPct">38%</span>
+        </div>
+
+        <div class="slider-row">
+          <span>模糊</span>
+          <input type="range" class="clean-slider" id="blurSlider" min="0" max="20" value="0" oninput="onSliderInput()">
+          <span class="slider-val" id="blurVal">0px</span>
+        </div>
+      </div>
+
+      <!-- Footer Utilities -->
+      <div class="rail-foot">
+        <button class="ghost-btn" onclick="importConfig()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          导入
+        </button>
+        <button class="ghost-btn" onclick="exportConfig()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          导出
+        </button>
+        <button class="ghost-btn" onclick="openLog()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          日志
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Application Workspace -->
+    <main class="main">
+      <div class="main-header">
+        <div class="main-title-group">
+          <h2>应用程序</h2>
+          <div class="filter-pills" id="filterBar"></div>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" title="刷新进程与端口连通状态" onclick="refreshAll(this)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+          <button class="primary-btn" onclick="openAppModal(null)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            添加应用
+          </button>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="搜索应用名称、包名或路径…" oninput="renderList()">
+        <div class="kbd-group">
+          <span class="kbd">Ctrl</span>
+          <span class="kbd">K</span>
+        </div>
+      </div>
+
+      <div class="app-list" id="appList"></div>
+
+      <footer class="inspector-bar">
+        <div class="insp-left">
+          <span class="insp-badge" id="inspAppName">--</span>
+          <span class="insp-code" id="inspPreview">选择一个应用查看注入参数预览</span>
+        </div>
+        <div style="flex-shrink:0">单击代理标签快速轮换 · 双击行立即启动</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Add / Edit Application Modal -->
+  <div class="modal-mask" id="appModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="appModalTitle">添加新应用</h3>
+        <button class="win-ctl" onclick="closeModals()">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-err" id="appModalErr"></div>
+
+      <div class="form-grid">
+        <div class="form-row-2">
+          <div class="field">
+            <label>应用名称</label>
+            <input type="text" id="fName" placeholder="例如：Antigravity / Cursor">
+          </div>
+          <div class="field">
+            <label>代理路由策略</label>
+            <select id="fProxy"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <label style="margin:0">应用类型与目标位置</label>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="ping-btn" onclick="browseExeOrLnk()">浏览 EXE / 快捷方式…</button>
+              <button type="button" class="ping-btn" onclick="loadStorePackages()">选择商店应用…</button>
+            </div>
+          </div>
+          <div id="exeFields">
+            <input type="text" id="fExePath" placeholder="C:\Program Files\...\app.exe">
+          </div>
+          <div id="pkgFields" class="form-row-2" style="display:none">
+            <input type="text" id="fPkgName" placeholder="PackageName (如 OpenAI.Codex)">
+            <input type="text" id="fPkgAppId" placeholder="AppId (如 App)">
+          </div>
+          <div class="pkg-picker-box" id="pkgPickerBox"></div>
+        </div>
+
+        <div class="field">
+          <label>代理注入模式</label>
+          <div class="mode-cards" id="modeCards">
+            <div class="m-card" data-mode="0" onclick="pickMode(0)">
+              <b>环境变量</b>
+              <span>HTTP / HTTPS / ALL_PROXY</span>
+            </div>
+            <div class="m-card active" data-mode="1" onclick="pickMode(1)">
+              <b>Chromium</b>
+              <span>附加 --proxy-server 参数</span>
+            </div>
+            <div class="m-card" data-mode="2" onclick="pickMode(2)">
+              <b>WebView2</b>
+              <span>注入浏览器附加参数变量</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label>启动参数 (可选)</label>
+            <input type="text" id="fArgs" placeholder="例如：--gpui">
+          </div>
+          <div class="field">
+            <label>工作目录 (可选，留空自动推断)</label>
+            <input type="text" id="fWorkDir" placeholder="C:\...">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label>NO_PROXY 排除项 (自动合并回环直连)</label>
+            <input type="text" id="fBypass" placeholder="localhost,127.0.0.1,::1">
+          </div>
+          <div class="field">
+            <label>额外环境变量 (每行 KEY=VALUE)</label>
+            <textarea id="fExtraEnv" placeholder="NODE_OPTIONS=--use-env-proxy"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button class="ghost-btn" style="padding:7px 15px" onclick="closeModals()">取消</button>
+        <button class="primary-btn" onclick="saveAppModal()">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Proxy Manager Modal -->
+  <div class="modal-mask" id="proxyModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal-card" style="width:520px">
+      <div class="modal-head">
+        <h3>管理代理节点</h3>
+        <button class="win-ctl" onclick="closeModals()">
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-err" id="proxyModalErr"></div>
+
+      <div class="form-grid" id="proxyModalRows"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px">
+        <button class="ping-btn" onclick="addStagedProxy()">+ 新增代理节点</button>
+        <div style="display:flex;gap:8px">
+          <button class="ghost-btn" style="padding:7px 14px" onclick="closeModals()">取消</button>
+          <button class="primary-btn" onclick="saveProxyModal()">保存节点配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Remove Modal -->
+  <div class="modal-mask" id="confirmModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal-card" style="width:400px">
+      <div class="modal-head">
+        <h3>移除应用记录</h3>
+      </div>
+      <p style="color:var(--tx-2);font-size:13px;line-height:1.55" id="confirmText"></p>
+      <div class="modal-foot">
+        <button class="ghost-btn" style="padding:7px 14px" onclick="closeModals()">取消</button>
+        <button class="primary-btn" style="background:var(--bad);color:#fff" onclick="confirmRemoveNow()">确认移除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  const IS_NATIVE = location.hostname === "app.localhost";
+  if (!IS_NATIVE) {
+    document.body.classList.add("browser-preview");
+  }
+
+  /* Window Drag & Caption Controls */
+  const titleDrag = document.getElementById("titleDrag");
+  titleDrag.addEventListener("mousedown", e => {
+    if (e.button === 0 && IS_NATIVE && window.ipc) {
+      window.ipc.postMessage("drag");
+    }
+  });
+  titleDrag.addEventListener("dblclick", () => winCmd("maximize"));
+
+  function winCmd(cmd) {
+    if (IS_NATIVE && window.ipc) {
+      window.ipc.postMessage(cmd);
+    }
+  }
+
+  async function rpc(method, params = {}) {
+    if (!IS_NATIVE) return demoRpc(method, params);
+    const resp = await fetch("/rpc", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ method, params })
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || "操作失败");
+    return data.result;
+  }
+
+  /* ==================== APPLICATION STATE ==================== */
+  let STATE = {
+    theme: "light",
+    backgroundImage: "",
+    backgroundOpacity: 38,
+    backgroundBlur: 0,
+    wallpaperUrl: "",
+    defaultProxyId: null,
+    proxies: [],
+    apps: [],
+    linkReachable: null,
+    latencyMs: null,
+    sparkHistory: [17, 15, 18, 13, 14, 10, 12, 9]
+  };
+
+  let currentFilter = "all";
+  let selectedAppId = null;
+
+  // Modal staging state
+  let editingAppId = null;
+  let editingKind = 0; // 0 = Executable, 1 = Packaged
+  let editingMode = 1; // 0 = Env, 1 = Chromium, 2 = WebView2
+  let stagedProxies = [];
+  let stagedDefaultProxyId = null;
+  let pendingRemoveId = null;
+  let saveAppearanceTimer = null;
+
+  const SVG = {
+    edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+    link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+    restart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+    trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+    play: `<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+    wrench: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`
+  };
+
+  function applyVisualSettings() {
+    const mode = STATE.theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", mode);
+    document.getElementById("btnLight").classList.toggle("active", mode === "light");
+    document.getElementById("btnDark").classList.toggle("active", mode === "dark");
+
+    const op = Math.max(0, Math.min(85, Number(STATE.backgroundOpacity ?? 38)));
+    const bl = Math.max(0, Math.min(20, Number(STATE.backgroundBlur ?? 0)));
+    document.getElementById("opacitySlider").value = op;
+    document.getElementById("blurSlider").value = bl;
+    document.getElementById("bgPct").textContent = op + "%";
+    document.getElementById("blurVal").textContent = bl + "px";
+
+    document.documentElement.style.setProperty("--bg-opacity", STATE.backgroundImage ? (op / 100).toFixed(2) : "0");
+    document.documentElement.style.setProperty("--bg-blur", bl + "px");
+
+    const art = document.getElementById("artLayer");
+    const thumb = document.getElementById("wpThumb");
+    const stageAmb = document.getElementById("stageAmbient");
+    const wpName = document.getElementById("wpName");
+
+    if (STATE.backgroundImage && STATE.wallpaperUrl) {
+      const cssUrl = `url("${STATE.wallpaperUrl}")`;
+      art.style.backgroundImage = cssUrl;
+      thumb.style.backgroundImage = cssUrl;
+      stageAmb.style.backgroundImage = cssUrl;
+      const parts = STATE.backgroundImage.split(/[\\/]/);
+      wpName.textContent = parts[parts.length - 1] || STATE.backgroundImage;
+      wpName.title = STATE.backgroundImage;
+    } else {
+      art.style.backgroundImage = "none";
+      thumb.style.backgroundImage = "none";
+      wpName.textContent = "未设置壁纸";
+      wpName.title = "";
+    }
+  }
+
+  function setTheme(mode, persist) {
+    STATE.theme = mode;
+    applyVisualSettings();
+    if (persist) scheduleSaveAppearance();
+  }
+
+  function onSliderInput() {
+    STATE.backgroundOpacity = Number(document.getElementById("opacitySlider").value);
+    STATE.backgroundBlur = Number(document.getElementById("blurSlider").value);
+    applyVisualSettings();
+    scheduleSaveAppearance();
+  }
+
+  function scheduleSaveAppearance() {
+    clearTimeout(saveAppearanceTimer);
+    saveAppearanceTimer = setTimeout(() => {
+      rpc("save_appearance", {
+        theme: STATE.theme,
+        backgroundImage: STATE.backgroundImage,
+        backgroundOpacity: STATE.backgroundOpacity,
+        backgroundBlur: STATE.backgroundBlur
+      }).catch(() => {});
+    }, 220);
+  }
+
+  async function pickWallpaper() {
+    if (!IS_NATIVE) {
+      document.getElementById("browserWpInput").click();
+      return;
+    }
+    try {
+      const res = await rpc("pick_wallpaper");
+      if (res && res.path) {
+        STATE.backgroundImage = res.path;
+        STATE.wallpaperUrl = `/wallpaper?v=${Date.now()}`;
+        if (STATE.backgroundOpacity < 10) STATE.backgroundOpacity = 38;
+        applyVisualSettings();
+        showToast("已更换背景壁纸");
+      }
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  function handleBrowserWpFile(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    STATE.backgroundImage = file.name;
+    STATE.wallpaperUrl = url;
+    if (STATE.backgroundOpacity < 10) STATE.backgroundOpacity = 38;
+    applyVisualSettings();
+    showToast(`已切换预览壁纸：${file.name}`);
+  }
+
+  async function resetOrClearWallpaper() {
+    if (STATE.backgroundImage && STATE.backgroundImage !== "") {
+      STATE.backgroundImage = "";
+      STATE.wallpaperUrl = "";
+      applyVisualSettings();
+      scheduleSaveAppearance();
+      showToast("已清除背景壁纸");
+    } else {
+      showToast("当前未设置背景壁纸，可点击「更换」选择本地图片");
+    }
+  }
+
+  function resolveProxyForApp(app) {
+    const targetId = app.proxyId || STATE.defaultProxyId;
+    return STATE.proxies.find(p => p.id === targetId) || STATE.proxies[0] || null;
+  }
+
+  function renderProxyCard() {
+    const seg = document.getElementById("proxySeg");
+    seg.innerHTML = STATE.proxies.map(p => `
+      <button class="proxy-seg-btn ${p.id === STATE.defaultProxyId ? 'active' : ''}" onclick="switchDefaultProxy('${p.id}')">
+        <span class="p-dot"></span>${escapeHtml(p.name)}
+      </button>
+    `).join("");
+
+    const def = STATE.proxies.find(p => p.id === STATE.defaultProxyId) || STATE.proxies[0];
+    document.getElementById("proxyUrlText").textContent = def ? def.url : "未配置代理";
+
+    const latVal = document.getElementById("latValue");
+    latVal.textContent = STATE.latencyMs != null ? String(STATE.latencyMs) : "--";
+
+    const connLine = document.getElementById("connLine");
+    const connText = document.getElementById("connText");
+    if (STATE.linkReachable === true) {
+      connLine.classList.remove("offline");
+      connText.textContent = "端口可达 · 已就绪";
+    } else if (STATE.linkReachable === false) {
+      connLine.classList.add("offline");
+      connText.textContent = "端口不可达 · 请检查代理";
+    } else {
+      connLine.classList.remove("offline");
+      connText.textContent = "正在检测连通性…";
+    }
+
+    const pts = STATE.sparkHistory.map((y, idx) => [2 + idx * (78 / (STATE.sparkHistory.length - 1)), y]);
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const xc = (pts[i - 1][0] + pts[i][0]) / 2;
+      d += ` Q ${xc} ${pts[i - 1][1]}, ${pts[i][0]} ${pts[i][1]}`;
+    }
+    const last = pts[pts.length - 1];
+    document.getElementById("sparkPath").setAttribute("d", d);
+    document.getElementById("sparkArea").setAttribute("d", `${d} L 80 23 L 2 23 Z`);
+    document.getElementById("sparkDot").setAttribute("cx", last[0]);
+    document.getElementById("sparkDot").setAttribute("cy", last[1]);
+  }
+
+  async function switchDefaultProxy(id) {
+    try {
+      await rpc("set_default_proxy", { id });
+      STATE.defaultProxyId = id;
+      STATE.latencyMs = null;
+      renderProxyCard();
+      renderList();
+      probeLinkAndLatency(false);
+      const p = STATE.proxies.find(x => x.id === id);
+      if (p) showToast(`默认代理已切换为 ${p.name}`);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  function renderFilters() {
+    const counts = {
+      all: STATE.apps.length,
+      running: STATE.apps.filter(a => a.tone === "running").length,
+      ready: STATE.apps.filter(a => a.tone === "ready").length,
+      broken: STATE.apps.filter(a => a.tone === "broken").length
+    };
+    const tabs = [
+      ["all", "全部", counts.all],
+      ["running", "运行中", counts.running],
+      ["ready", "就绪", counts.ready],
+      ["broken", "待修复", counts.broken]
+    ];
+    document.getElementById("filterBar").innerHTML = tabs.map(([k, label, c]) => `
+      <button class="f-pill ${currentFilter === k ? 'active' : ''}" onclick="setFilter('${k}')">
+        ${label}<span class="cnt">${c}</span>
+      </button>
+    `).join("");
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    renderFilters();
+    renderList();
+  }
+
+  function modeShortName(m) {
+    if (m === 1 || m === "Chromium") return "Chromium";
+    if (m === 2 || m === "WebView2") return "WebView2";
+    return "环境变量";
+  }
+
+  function formatDisplayPath(app) {
+    if (app.kind === 1) return `Microsoft Store · ${app.packageName}`;
+    return (app.executablePath || "").replace(/^C:\\Users\\[^\\]+/i, "~");
+  }
+
+  function renderList() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filtered = STATE.apps.filter(a => {
+      if (currentFilter !== "all" && a.tone !== currentFilter) return false;
+      if (!q) return true;
+      const summary = formatDisplayPath(a).toLowerCase();
+      return a.name.toLowerCase().includes(q) || summary.includes(q) || modeShortName(a.injection).toLowerCase().includes(q);
+    });
+
+    const listEl = document.getElementById("appList");
+    if (filtered.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-box">
+          <div style="font-weight:600;color:var(--tx-2)">暂无匹配的应用程序</div>
+          <div style="font-size:12px">点击右上角「+ 添加应用」导入本地 EXE、快捷方式或商店应用</div>
+        </div>
+      `;
+      updateInspector();
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(app => {
+      const isSel = app.id === selectedAppId;
+      const p = resolveProxyForApp(app);
+      const isPinned = Boolean(app.proxyId);
+      const pName = p ? p.name : "未设置";
+      const routeText = isPinned ? `固定 · ${pName}` : `默认 · ${pName}`;
+
+      let statusChip = "";
+      if (app.tone === "running") {
+        statusChip = `<span class="status-chip running"><span class="s-dot"></span>运行中</span>`;
+      } else if (app.tone === "broken") {
+        const label = app.suggestedPath ? "路径已更新 · 可一键修复" : "路径失效";
+        statusChip = `<span class="status-chip broken"><span class="s-dot"></span>${label}</span>`;
+      }
+
+      const argTag = app.arguments ? `<span class="arg-tag">${escapeHtml(app.arguments)}</span>` : "";
+      const iconSrc = app.iconUrl || `/icon?id=${encodeURIComponent(app.id)}&v=${encodeURIComponent(app.executablePath || app.packageName)}`;
+      const initial = (app.name || "?").trim().charAt(0).toUpperCase();
+
+      let cta = `<button class="launch-btn" onclick="event.stopPropagation();launchApp('${app.id}', false)">${SVG.play}启动</button>`;
+      if (app.tone === "running") {
+        cta = `<button class="launch-btn" onclick="event.stopPropagation();launchApp('${app.id}', true)">${SVG.play}重新注入</button>`;
+      } else if (app.tone === "broken" && app.suggestedPath) {
+        cta = `<button class="launch-btn warn-fix" onclick="event.stopPropagation();repairAppPath('${app.id}')">${SVG.wrench}一键修复</button>`;
+      } else if (app.tone === "broken") {
+        cta = `<button class="launch-btn warn-fix" onclick="event.stopPropagation();openAppModal('${app.id}')">${SVG.wrench}定位路径</button>`;
+      }
+
+      return `
+        <div class="app-row ${isSel ? 'selected' : ''}" onclick="selectApp('${app.id}')" ondblclick="launchApp('${app.id}', false)">
+          <div class="app-icon">
+            <img src="${iconSrc}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${initial}'">
+          </div>
+
+          <div class="app-info">
+            <div class="app-title-row">
+              <span class="app-name">${escapeHtml(app.name)}</span>
+              ${statusChip}
+              ${argTag}
+            </div>
+            <div class="app-path" title="${escapeHtml(app.executablePath || app.packageName)}">${escapeHtml(formatDisplayPath(app))}</div>
+          </div>
+
+          <div class="row-meta">
+            <button class="route-pill ${isPinned ? 'pinned' : ''}" title="点击切换该应用的代理绑定策略" onclick="event.stopPropagation();cycleAppProxy('${app.id}')">
+              ${escapeHtml(routeText)}
+            </button>
+            <span class="mode-pill">${modeShortName(app.injection)}</span>
+          </div>
+
+          <div class="row-actions">
+            <button class="row-act-btn" title="编辑配置" onclick="event.stopPropagation();openAppModal('${app.id}')">${SVG.edit}</button>
+            <button class="row-act-btn" title="创建桌面快捷方式" onclick="event.stopPropagation();createShortcut('${app.id}')">${SVG.link}</button>
+            <button class="row-act-btn" title="优雅退出并重新注入启动" onclick="event.stopPropagation();launchApp('${app.id}', true)">${SVG.restart}</button>
+            <button class="row-act-btn danger" title="移除此记录" onclick="event.stopPropagation();askRemoveApp('${app.id}')">${SVG.trash}</button>
+            ${cta}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    updateInspector();
+  }
+
+  function selectApp(id) {
+    selectedAppId = id;
+    renderList();
+  }
+
+  function updateInspector() {
+    const app = STATE.apps.find(a => a.id === selectedAppId) || STATE.apps[0];
+    const nameEl = document.getElementById("inspAppName");
+    const codeEl = document.getElementById("inspPreview");
+    if (!app) {
+      nameEl.textContent = "--";
+      codeEl.textContent = "暂无应用配置";
+      return;
+    }
+    const p = resolveProxyForApp(app);
+    const url = p ? p.url : "http://127.0.0.1:17890";
+    nameEl.textContent = app.name;
+    const parts = [`HTTP_PROXY=${url}`];
+    if (app.injection === 1) parts.push(`--proxy-server="${url}"`);
+    if (app.injection === 2) parts.push(`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`);
+    const extraKeys = Object.keys(app.extraEnvironment || {});
+    if (extraKeys.length > 0) {
+      parts.push(`${extraKeys[0]}=${app.extraEnvironment[extraKeys[0]]}`);
+    }
+    parts.push(`NO_PROXY=localhost,127.0.0.1,::1`);
+    codeEl.textContent = parts.join("  ·  ");
+  }
+
+  async function cycleAppProxy(id) {
+    const app = STATE.apps.find(a => a.id === id);
+    if (!app || STATE.proxies.length === 0) return;
+    const order = [null, ...STATE.proxies.map(p => p.id)];
+    const curIdx = order.indexOf(app.proxyId || null);
+    const nextProxyId = order[(curIdx + 1) % order.length];
+    try {
+      await rpc("set_app_proxy", { appId: id, proxyId: nextProxyId });
+      app.proxyId = nextProxyId;
+      selectedAppId = id;
+      renderList();
+      const label = nextProxyId
+        ? `固定 · ${(STATE.proxies.find(p => p.id === nextProxyId) || {}).name}`
+        : "跟随默认代理";
+      showToast(`${app.name} 已切换为：${label}`);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function launchApp(id, restart) {
+    const app = STATE.apps.find(a => a.id === id);
+    if (!app) return;
+    if (app.tone === "broken" && app.suggestedPath && !restart) {
+      await repairAppPath(id);
+      return;
+    }
+    selectedAppId = id;
+    showToast(restart ? `正在优雅关闭并重新注入启动 ${app.name}…` : `正在校验代理并启动 ${app.name}…`);
+    try {
+      const res = await rpc(restart ? "restart_app" : "launch_app", { id });
+      await loadFullState(false);
+      showToast(res.message || `已启动 ${app.name}`);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function repairAppPath(id) {
+    const app = STATE.apps.find(a => a.id === id);
+    if (!app || !app.suggestedPath) return;
+    try {
+      await rpc("repair_app_path", { id, newPath: app.suggestedPath });
+      await loadFullState(false);
+      showToast(`已自动修复 ${app.name} 至最新版本路径`);
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function createShortcut(id) {
+    try {
+      const res = await rpc("create_shortcut", { id });
+      showToast(res.message || "已创建桌面快捷方式");
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function runSpeedTest(silent = false) {
+    const label = document.getElementById("pingLabel");
+    label.textContent = "测速中…";
+    try {
+      const res = await rpc("test_latency");
+      STATE.latencyMs = res.ms;
+      STATE.linkReachable = true;
+      STATE.sparkHistory.shift();
+      STATE.sparkHistory.push(Math.max(4, Math.min(20, Math.round(res.ms / 14))));
+      renderProxyCard();
+      if (!silent) showToast(`代理往返延迟 ${res.ms} ms`);
+    } catch (e) {
+      if (!silent) showToast(e.message, true);
+    } finally {
+      label.textContent = "测速";
+    }
+  }
+
+  async function probeLinkAndLatency(withSpeed) {
+    try {
+      const res = await rpc("probe_link");
+      STATE.linkReachable = res.reachable;
+      renderProxyCard();
+      if (res.reachable && withSpeed) {
+        runSpeedTest(true);
+      }
+    } catch (_) {}
+  }
+
+  async function refreshAll(btn) {
+    const svg = btn ? btn.querySelector("svg") : null;
+    if (svg) svg.classList.add("spin");
+    try {
+      await loadFullState(false);
+      await probeLinkAndLatency(false);
+      showToast("已刷新应用运行状态与代理连通性");
+    } finally {
+      if (svg) setTimeout(() => svg.classList.remove("spin"), 350);
+    }
+  }
+
+  function copyEndpoint() {
+    const url = document.getElementById("proxyUrlText").textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+    showToast(`已复制 ${url}`);
+  }
+
+  /* ==================== ADD / EDIT APP MODAL ==================== */
+  function setModalKind(kind) {
+    editingKind = kind;
+    document.getElementById("exeFields").style.display = kind === 0 ? "block" : "none";
+    document.getElementById("pkgFields").style.display = kind === 1 ? "grid" : "none";
+  }
+
+  function pickMode(m) {
+    editingMode = m;
+    document.querySelectorAll("#modeCards .m-card").forEach(el => {
+      el.classList.toggle("active", Number(el.dataset.mode) === m);
+    });
+  }
+
+  function openAppModal(id) {
+    editingAppId = id;
+    const app = id ? STATE.apps.find(a => a.id === id) : null;
+    document.getElementById("appModalErr").style.display = "none";
+    document.getElementById("pkgPickerBox").classList.remove("open");
+    document.getElementById("appModalTitle").textContent = app ? `编辑应用 · ${app.name}` : "添加应用程序";
+
+    const sel = document.getElementById("fProxy");
+    sel.innerHTML = `<option value="">跟随默认代理</option>` + STATE.proxies.map(p =>
+      `<option value="${p.id}">固定 · ${escapeHtml(p.name)} (${escapeHtml(p.url)})</option>`
+    ).join("");
+
+    document.getElementById("fName").value = app ? app.name : "";
+    sel.value = app && app.proxyId ? app.proxyId : "";
+    setModalKind(app ? app.kind : 0);
+    document.getElementById("fExePath").value = app ? (app.executablePath || "") : "";
+    document.getElementById("fPkgName").value = app ? (app.packageName || "") : "";
+    document.getElementById("fPkgAppId").value = app ? (app.packageAppId || "") : "";
+    pickMode(app ? app.injection : 1);
+    document.getElementById("fArgs").value = app ? (app.arguments || "") : "";
+    document.getElementById("fWorkDir").value = app ? (app.workingDirectory || "") : "";
+    document.getElementById("fBypass").value = app ? (app.bypass || "localhost,127.0.0.1,::1,[::1],127.0.0.0/8") : "localhost,127.0.0.1,::1,[::1],127.0.0.0/8";
+
+    const envLines = app && app.extraEnvironment
+      ? Object.entries(app.extraEnvironment).map(([k, v]) => `${k}=${v}`).join("\n")
+      : "";
+    document.getElementById("fExtraEnv").value = envLines;
+
+    document.getElementById("appModal").classList.add("open");
+  }
+
+  async function browseExeOrLnk() {
+    try {
+      const res = await rpc("pick_exe_or_lnk");
+      if (!res || !res.executablePath) return;
+      setModalKind(0);
+      document.getElementById("fExePath").value = res.executablePath;
+      if (!document.getElementById("fName").value.trim() && res.suggestedName) {
+        document.getElementById("fName").value = res.suggestedName;
+      }
+      if (res.arguments && !document.getElementById("fArgs").value.trim()) {
+        document.getElementById("fArgs").value = res.arguments;
+      }
+      if (res.workingDirectory && !document.getElementById("fWorkDir").value.trim()) {
+        document.getElementById("fWorkDir").value = res.workingDirectory;
+      }
+    } catch (e) {
+      showAppModalErr(e.message);
+    }
+  }
+
+  async function loadStorePackages() {
+    setModalKind(1);
+    const box = document.getElementById("pkgPickerBox");
+    box.innerHTML = `<div style="padding:8px;font-size:12px;color:var(--tx-3)">正在扫描本机已安装的 Microsoft Store 桌面应用…</div>`;
+    box.classList.add("open");
+    try {
+      const list = await rpc("list_packages");
+      if (!list || list.length === 0) {
+        box.innerHTML = `<div style="padding:8px;font-size:12px;color:var(--tx-3)">未找到包含 EXE 的桌面商店应用</div>`;
+        return;
+      }
+      box.innerHTML = list.map((item, i) => `
+        <button type="button" class="pkg-opt" onclick="choosePkg('${escapeAttr(item.packageName)}','${escapeAttr(item.appId)}')">
+          ${escapeHtml(item.label)}
+        </button>
+      `).join("");
+    } catch (e) {
+      box.classList.remove("open");
+      showAppModalErr(e.message);
+    }
+  }
+
+  function choosePkg(pkgName, appId) {
+    document.getElementById("fPkgName").value = pkgName;
+    document.getElementById("fPkgAppId").value = appId;
+    if (!document.getElementById("fName").value.trim()) {
+      const parts = pkgName.split(".");
+      document.getElementById("fName").value = parts[parts.length - 1] || pkgName;
+    }
+    document.getElementById("pkgPickerBox").classList.remove("open");
+  }
+
+  function showAppModalErr(msg) {
+    const el = document.getElementById("appModalErr");
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+
+  async function saveAppModal() {
+    const extraEnvironment = {};
+    const lines = document.getElementById("fExtraEnv").value.split(/\r?\n/);
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) continue;
+      const eq = line.indexOf("=");
+      if (eq <= 0) {
+        showAppModalErr(`环境变量格式应为 KEY=VALUE：${line}`);
+        return;
+      }
+      extraEnvironment[line.slice(0, eq).trim()] = line.slice(eq + 1);
+    }
+
+    const payload = {
+      id: editingAppId,
+      name: document.getElementById("fName").value.trim(),
+      kind: editingKind,
+      executablePath: document.getElementById("fExePath").value.trim(),
+      packageName: document.getElementById("fPkgName").value.trim(),
+      packageAppId: document.getElementById("fPkgAppId").value.trim(),
+      proxyId: document.getElementById("fProxy").value || null,
+      injection: editingMode,
+      arguments: document.getElementById("fArgs").value.trim(),
+      workingDirectory: document.getElementById("fWorkDir").value.trim(),
+      bypass: document.getElementById("fBypass").value.trim(),
+      extraEnvironment
+    };
+
+    try {
+      const saved = await rpc("save_app", payload);
+      selectedAppId = saved.id;
+      closeModals();
+      await loadFullState(false);
+      showToast("应用配置已保存");
+    } catch (e) {
+      showAppModalErr(e.message);
+    }
+  }
+
+  /* ==================== PROXY MANAGER MODAL ==================== */
+  function openProxyModal() {
+    stagedProxies = STATE.proxies.map(p => ({ ...p }));
+    stagedDefaultProxyId = STATE.defaultProxyId;
+    document.getElementById("proxyModalErr").style.display = "none";
+    renderStagedProxies();
+    document.getElementById("proxyModal").classList.add("open");
+  }
+
+  function renderStagedProxies() {
+    const box = document.getElementById("proxyModalRows");
+    box.innerHTML = stagedProxies.map((p, idx) => `
+      <div class="proxy-edit-row">
+        <div class="field"><input type="text" value="${escapeAttr(p.name)}" placeholder="节点名" oninput="stagedProxies[${idx}].name=this.value"></div>
+        <div class="field"><input type="text" value="${escapeAttr(p.url)}" placeholder="http://127.0.0.1:17890" oninput="stagedProxies[${idx}].url=this.value"></div>
+        <button type="button" class="ping-btn" style="${p.id === stagedDefaultProxyId ? 'color:var(--accent);border-color:var(--accent-border)' : ''}" onclick="stagedDefaultProxyId='${p.id}';renderStagedProxies()">
+          ${p.id === stagedDefaultProxyId ? '默认节点' : '设为默认'}
+        </button>
+        <button type="button" class="row-act-btn danger" title="删除" onclick="removeStagedProxy(${idx})">${SVG.trash}</button>
+      </div>
+    `).join("");
+  }
+
+  function addStagedProxy() {
+    const id = "px_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    stagedProxies.push({ id, name: "新代理", url: "http://127.0.0.1:17890" });
+    if (!stagedDefaultProxyId) stagedDefaultProxyId = id;
+    renderStagedProxies();
+  }
+
+  function removeStagedProxy(idx) {
+    if (stagedProxies.length <= 1) {
+      const err = document.getElementById("proxyModalErr");
+      err.textContent = "至少需保留一个代理节点";
+      err.style.display = "block";
+      return;
+    }
+    const removed = stagedProxies.splice(idx, 1)[0];
+    if (stagedDefaultProxyId === removed.id) {
+      stagedDefaultProxyId = stagedProxies[0].id;
+    }
+    renderStagedProxies();
+  }
+
+  async function saveProxyModal() {
+    try {
+      await rpc("save_proxies", {
+        proxies: stagedProxies,
+        defaultProxyId: stagedDefaultProxyId
+      });
+      closeModals();
+      await loadFullState(false);
+      probeLinkAndLatency(false);
+      showToast("代理节点配置已保存");
+    } catch (e) {
+      const err = document.getElementById("proxyModalErr");
+      err.textContent = e.message;
+      err.style.display = "block";
+    }
+  }
+
+  /* ==================== REMOVE CONFIRM & IO ==================== */
+  function askRemoveApp(id) {
+    const app = STATE.apps.find(a => a.id === id);
+    if (!app) return;
+    pendingRemoveId = id;
+    document.getElementById("confirmText").textContent = `确定要从代理启动台移除「${app.name}」吗？电脑上已安装的程序文件不会受到影响。`;
+    document.getElementById("confirmModal").classList.add("open");
+  }
+
+  async function confirmRemoveNow() {
+    if (!pendingRemoveId) return;
+    try {
+      await rpc("remove_app", { id: pendingRemoveId });
+      if (selectedAppId === pendingRemoveId) selectedAppId = null;
+      pendingRemoveId = null;
+      closeModals();
+      await loadFullState(false);
+      showToast("已移除应用记录");
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function importConfig() {
+    try {
+      const res = await rpc("import_config");
+      if (res && res.imported) {
+        await loadFullState(true);
+        showToast(res.message || "配置导入成功");
+      }
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function exportConfig() {
+    try {
+      const res = await rpc("export_config");
+      if (res && res.exported) showToast(res.message || "配置已导出");
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  async function openLog() {
+    try {
+      await rpc("open_log");
+    } catch (e) {
+      showToast(e.message, true);
+    }
+  }
+
+  function closeModals() {
+    document.querySelectorAll(".modal-mask").forEach(m => m.classList.remove("open"));
+  }
+
+  let toastTimer = null;
+  function showToast(msg, isErr = false) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.toggle("error", Boolean(isErr));
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s);
+  }
+
+  async function loadFullState(initial) {
+    const data = await rpc("get_state");
+    STATE.theme = data.theme || "light";
+    STATE.backgroundImage = data.backgroundImage ?? "";
+    STATE.backgroundOpacity = data.backgroundOpacity ?? 38;
+    STATE.backgroundBlur = data.backgroundBlur ?? 0;
+    STATE.wallpaperUrl = data.wallpaperUrl || (IS_NATIVE ? `/wallpaper?v=${Date.now()}` : "");
+    STATE.defaultProxyId = data.defaultProxyId;
+    STATE.proxies = data.proxies || [];
+    STATE.apps = data.apps || [];
+    if (data.brandLogoUrl) {
+      document.getElementById("brandLogoImg").src = data.brandLogoUrl;
+    }
+    if (!selectedAppId || !STATE.apps.some(a => a.id === selectedAppId)) {
+      selectedAppId = STATE.apps[0] ? STATE.apps[0].id : null;
+    }
+    applyVisualSettings();
+    renderProxyCard();
+    renderFilters();
+    renderList();
+    if (initial) {
+      const urlParams = new URLSearchParams(location.search);
+      if (urlParams.get("theme") === "dark") setTheme("dark", false);
+      if (urlParams.get("modal") === "app" && selectedAppId) openAppModal(selectedAppId);
+      probeLinkAndLatency(true);
+    }
+  }
+
+  window.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      document.getElementById("searchInput").focus();
+    } else if (e.key === "Escape") {
+      closeModals();
+    } else if (e.key === "Enter" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+      if (selectedAppId) launchApp(selectedAppId, false);
+    }
+  });
+
+  /* ==================== BROWSER DEMO FALLBACK ==================== */
+  /* __DEMO_DATA_SLOT__ */
+  async function demoRpc(method, params) {
+    const d = window.__DEMO_STATE__;
+    if (!d) return {};
+    if (method === "get_state") return d;
+    if (method === "probe_link") return { reachable: true };
+    if (method === "test_latency") return { ms: 138 + Math.floor(Math.random() * 20) };
+    if (method === "set_default_proxy") { d.defaultProxyId = params.id; return {}; }
+    if (method === "set_app_proxy") {
+      const a = d.apps.find(x => x.id === params.appId);
+      if (a) a.proxyId = params.proxyId;
+      return {};
+    }
+    if (method === "save_appearance") {
+      Object.assign(d, params);
+      return {};
+    }
+    if (method === "launch_app" || method === "restart_app") {
+      const a = d.apps.find(x => x.id === params.id);
+      if (a) a.tone = "running";
+      return { message: `已按代理配置注入并启动 ${a ? a.name : ""}` };
+    }
+    if (method === "repair_app_path") {
+      const a = d.apps.find(x => x.id === params.id);
+      if (a) { a.executablePath = params.newPath; a.suggestedPath = null; a.tone = "ready"; }
+      return {};
+    }
+    if (method === "create_shortcut") return { message: "已在桌面生成代理启动快捷方式" };
+    if (method === "remove_app") {
+      d.apps = d.apps.filter(x => x.id !== params.id);
+      return {};
+    }
+    if (method === "save_app") {
+      if (params.id) {
+        const a = d.apps.find(x => x.id === params.id);
+        if (a) Object.assign(a, params);
+        return { id: params.id };
+      } else {
+        const id = "demo_" + Date.now();
+        d.apps.unshift({ ...params, id, tone: "ready", iconUrl: d.brandLogoUrl });
+        return { id };
+      }
+    }
+    if (method === "save_proxies") {
+      d.proxies = params.proxies;
+      d.defaultProxyId = params.defaultProxyId;
+      return {};
+    }
+    if (method === "list_packages") {
+      return [
+        { packageName: "OpenAI.Codex", appId: "App", label: "OpenAI.Codex · App" },
+        { packageName: "Microsoft.MicrosoftOfficeHub", appId: "Microsoft.MicrosoftOfficeHub", label: "Microsoft.MicrosoftOfficeHub · Copilot" }
+      ];
+    }
+    if (method === "pick_exe_or_lnk") {
+      return { executablePath: "C:\\Program Files\\Example\\App.exe", suggestedName: "Example App", arguments: "", workingDirectory: "" };
+    }
+    if (method === "import_config") return { imported: true, message: "演示模式：已加载配置" };
+    if (method === "export_config") return { exported: true, message: "演示模式：已导出 JSON" };
+    return {};
+  }
+
+  loadFullState(true);
+  if (IS_NATIVE) {
+    setInterval(() => probeLinkAndLatency(false), 8000);
+  }
+</script>
+</body>
+</html>
